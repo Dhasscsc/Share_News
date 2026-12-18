@@ -52,12 +52,12 @@
     .btn {
       background: var(--primary); color: #fff; border: none; padding: 8px 14px;
       border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
-      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; white-space: nowrap;
     }
     .btn:hover { background: var(--primary-hover); }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { background: var(--neutral-bg); }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
 
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .tab-btn {
@@ -77,7 +77,7 @@
     textarea { min-height: 150px; resize: vertical; }
 
     .filters-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .filters-bar > * { flex: 1; min-width: 160px; }
+    .filters-bar > input, .filters-bar > select { flex: 1 1 180px; }
 
     .stats-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
     .stat-box {
@@ -89,12 +89,11 @@
 
     .news-item {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; margin-bottom: 12px; transition: 0.15s;
+      padding: 14px; margin-bottom: 12px;
     }
     .news-item.watch-match { border: 2px solid var(--watch-border); background: var(--watch-bg); }
     .news-header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
     .news-title { font-size: 1rem; font-weight: 700; color: var(--text); text-decoration: none; }
-    .news-title:hover { text-decoration: underline; }
     .news-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
     .news-desc { font-size: 0.9rem; margin-bottom: 10px; }
 
@@ -111,7 +110,7 @@
       padding: 4px 10px; border-radius: 99px; font-size: 0.82rem; font-weight: 600; margin: 3px;
     }
     .chip button { border: none; background: transparent; color: var(--bear); cursor: pointer; font-weight: bold; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
       padding: 10px 16px; border-radius: 8px; font-size: 0.88rem; z-index: 100; display: none;
@@ -127,22 +126,21 @@
       <div class="subtitle">தினசரி நடப்பு செய்திகளில் இருந்து NSE / பங்குச்சந்தை செய்திகளை மட்டும் பிரித்தெடுக்கும் இணையதளம்</div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-sm" onclick="copyWhatsAppSummary()">📲 வாட்ஸ்அப் சுருக்கம்</button>
-      <button class="btn btn-outline btn-sm" onclick="exportJSON()">⬇️ JSON எக்ஸ்போர்ட்</button>
-      <button class="btn btn-outline btn-sm" onclick="toggleTheme()">🌙 தீம்</button>
+      <button type="button" class="btn btn-sm" id="btnWhatsApp">📲 வாட்ஸ்அப் சுருக்கம்</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btnExport">⬇️ JSON எக்ஸ்போர்ட்</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btnTheme">🌙 தீம்</button>
     </div>
   </div>
 </header>
 
 <div class="container">
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('feed')">📰 பங்குச்சந்தை செய்திகள்</button>
-    <button class="tab-btn" onclick="switchTab('paste')">📋 செய்திகளை ஒட்டிப் பிரிக்க (Paste)</button>
-    <button class="tab-btn" onclick="switchTab('rss')">📡 தமிழ் / ஆங்கில RSS ஃபீட்கள்</button>
-    <button class="tab-btn" onclick="switchTab('watchlist')">⭐ வாட்ச்லிஸ்ட் & புக்மார்க்</button>
+  <div class="tabs" id="tabBar">
+    <button type="button" class="tab-btn active" data-tab="feed">📰 பங்குச்சந்தை செய்திகள்</button>
+    <button type="button" class="tab-btn" data-tab="paste">📋 செய்திகளை ஒட்டிப் பிரிக்க (Paste)</button>
+    <button type="button" class="tab-btn" data-tab="rss">📡 தமிழ் / ஆங்கில RSS ஃபீட்கள்</button>
+    <button type="button" class="tab-btn" data-tab="watchlist">⭐ வாட்ச்லிஸ்ட் & புக்மார்க்</button>
   </div>
 
-  <!-- Stats -->
   <div class="stats-row">
     <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-label">மொத்த பங்குச்சந்தை செய்திகள்</div></div>
     <div class="stat-box"><div class="stat-num" style="color:var(--bull);" id="statBull">0</div><div class="stat-label">நேர்மறை (Bullish)</div></div>
@@ -150,11 +148,10 @@
     <div class="stat-box"><div class="stat-num" id="statSaved">0</div><div class="stat-label">சேமித்தவை (Bookmarks)</div></div>
   </div>
 
-  <!-- TAB 1: FILTERED NEWS FEED -->
   <div id="tab-feed">
     <div class="card filters-bar">
-      <input type="text" id="searchInput" placeholder="தேடல் (எ.கா: நிஃப்டி, TCS, தங்கம்)..." oninput="renderNews()" />
-      <select id="categoryFilter" onchange="renderNews()">
+      <input type="text" id="searchInput" placeholder="தேடல் (எ.கா: நிஃப்டி, TCS, தங்கம்)..." />
+      <select id="categoryFilter">
         <option value="ALL">அனைத்து வகைகள் (All)</option>
         <option value="Nifty/Sensex">Nifty / Sensex & குறியீடுகள்</option>
         <option value="Earnings">காலாண்டு முடிவுகள் (Earnings)</option>
@@ -162,63 +159,55 @@
         <option value="Global/Macro">உலகளாவிய சந்தை / FII-DII / தங்கம்</option>
         <option value="General Market">பொது சந்தைச் செய்திகள்</option>
       </select>
-      <select id="sentimentFilter" onchange="renderNews()">
+      <select id="sentimentFilter">
         <option value="ALL">அனைத்து நிலைகள் (Sentiment)</option>
         <option value="Bullish">நேர்மறை (Bullish)</option>
         <option value="Bearish">எதிர்மறை (Bearish)</option>
         <option value="Neutral">நடுநிலை (Neutral)</option>
       </select>
-      <button class="btn btn-outline btn-sm" onclick="clearAllNews()">🗑️ பட்டியலை அழி</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btnClearNews">🗑️ பட்டியலை அழி</button>
     </div>
     <div id="newsList"></div>
   </div>
 
-  <!-- TAB 2: RAW NEWS PASTE -->
   <div id="tab-paste" class="hidden">
     <div class="card">
       <h3 style="margin-bottom:8px;">அனைத்தும் கலந்த செய்திகளை இங்கே ஒட்டவும்</h3>
       <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">
-        அரசியல், சினிமா, விளையாட்டு, பங்குச்சந்தை என அனைத்தும் கலந்த செய்திகளை ஒவ்வொரு வரியிலும் ஒட்டினால், பங்குச்சந்தை தொடர்பான செய்திகள் மட்டும் தமிழ் + ஆங்கில கீவேர்டுகள் மூலம் தானாகப் பிரிக்கப்படும்.
+        அரசியல், சினிமா, விளையாட்டு, பங்குச்சந்தை என அனைத்தும் கலந்த செய்திகளை ஒவ்வொரு வரியிலும் ஒட்டினால், பங்குச்சந்தை தொடர்பான செய்திகள் மட்டும் பிரிக்கப்படும்.
       </p>
       <textarea id="rawPasteInput" placeholder="செய்திகளை இங்கே ஒட்டவும்..."></textarea>
       <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-        <button class="btn" onclick="processPastedNews()">⚡ பங்குச்சந்தை செய்திகளை மட்டும் பிரி</button>
-        <button class="btn btn-outline" onclick="loadMixedSample()">📥 மாதிரி கலந்த செய்திகளை நிரப்பு (Sample)</button>
+        <button type="button" class="btn" id="btnProcessPaste">⚡ பங்குச்சந்தை செய்திகளை மட்டும் பிரி</button>
+        <button type="button" class="btn btn-outline" id="btnLoadSample">📥 மாதிரி கலந்த செய்திகளை நிரப்பு (Sample)</button>
       </div>
     </div>
   </div>
 
-  <!-- TAB 3: RSS FEEDS -->
   <div id="tab-rss" class="hidden">
     <div class="card">
       <h3 style="margin-bottom:8px;">📡 தமிழ் & ஆங்கில RSS இணைப்புகள்</h3>
-      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
-        <code>rss2json</code> சேவை வழியாக செய்திகளை நேரடியாகப் பெற்று வடிகட்டும். CORS அல்லது இணையத் தடை இருந்தால் <strong>Paste</strong> தாவலைப் பயன்படுத்தலாம்.
-      </p>
       <div id="rssList" style="margin-bottom:14px;"></div>
       <div class="grid-2">
         <input type="text" id="newRssName" placeholder="பெயர் (எ.கா: தினமணி வணிகம்)" />
         <input type="url" id="newRssUrl" placeholder="RSS URL ஒட்டவும்..." />
       </div>
       <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-        <button class="btn" onclick="addCustomRSS()">➕ RSS இணைப்பைச் சேர்</button>
-        <button class="btn btn-outline" onclick="fetchAllRSS()">🔄 அனைத்து RSS செய்திகளையும் கொண்டு வா</button>
+        <button type="button" class="btn" id="btnAddRss">➕ RSS இணைப்பைச் சேர்</button>
+        <button type="button" class="btn btn-outline" id="btnFetchAllRss">🔄 அனைத்து RSS செய்திகளையும் கொண்டு வா</button>
       </div>
     </div>
   </div>
 
-  <!-- TAB 4: WATCHLIST & BOOKMARKS -->
   <div id="tab-watchlist" class="hidden">
     <div class="card">
       <h3 style="margin-bottom:8px;">⭐ வாட்ச்லிஸ்ட் பங்குகள் (Watchlist)</h3>
-      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">இங்கே உள்ள பங்குகளின் பெயர் செய்திகளில் வந்தால் மஞ்சள் நிறத்தில் ஹைலைட் செய்து காட்டப்படும்.</p>
-      <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <input type="text" id="watchInput" placeholder="பங்குப் பெயர் (எ.கா: RELIANCE, டாடா, HDFCBANK)" style="max-width:300px;" />
-        <button class="btn" onclick="addWatchStock()">சேர்</button>
+      <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <input type="text" id="watchInput" placeholder="பங்குப் பெயர் (எ.கா: RELIANCE, டாடா)" style="max-width:300px;" />
+        <button type="button" class="btn" id="btnAddWatch">சேர்</button>
       </div>
       <div id="watchChips"></div>
     </div>
-
     <div class="card">
       <h3 style="margin-bottom:10px;">🔖 சேமித்த செய்திகள் (Bookmarks)</h3>
       <div id="bookmarkList"></div>
@@ -229,111 +218,70 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ====== விரிவாக்கப்பட்ட தமிழ் + ஆங்கில கீவேர்டுகள் ======
+(function () {
   const MARKET_KEYWORDS = {
-    "Nifty/Sensex": [
-      "பங்குச்சந்தை", "நிஃப்டி", "சென்செக்ஸ்", "பங்குகள்", "வர்த்தகம்", "ஏற்றம்", "இறக்கம்",
-      "உயர்வு", "சரிவு", "புள்ளிகள்", "குறியீடு", "வர்த்தகத் தொடக்கம்", "நிறைவு", "பங்குச் சந்தை",
-      "nifty", "sensex", "bse", "nse", "banknifty", "finnifty", "stock market", "equity", "rally", "crash", "indices"
-    ],
-    "Earnings": [
-      "காலாண்டு முடிவு", "லாபம்", "நட்டம்", "நிகர லாபம்", "வருவாய்", "டிவிடெண்ட்",
-      "போனஸ் பங்கு", "பங்குப் பிரிப்பு", "கையகப்படுத்தல்", "ஒப்பந்தம்", "விரிவாக்கம்", "வருமானம்",
-      "earnings", "profit", "loss", "revenue", "dividend", "bonus", "split", "results", "order", "q1", "q2", "q3", "q4"
-    ],
-    "IPO": [
-      "ஐபிஓ", "புதிய பங்கு வெளியீடு", "பட்டியலிடல்", "சந்தா", "வெளியீட்டு விலை", "பங்கு வெளியீடு",
-      "ipo", "listing", "subscription", "buyback", "ofs", "fpo", "gmp"
-    ],
-    "Global/Macro": [
-      "அந்நிய முதலீடு", "உள்நாட்டு முதலீடு", "ரிசர்வ் வங்கி", "வட்டி விகிதம்", "பணவீக்கம்",
-      "ஜிடிபி", "ரூபாய் மதிப்பு", "டாலர்", "அமெரிக்க சந்தை", "ஃபெட்", "தங்கம்", "வெள்ளி",
-      "கச்சா எண்ணெய்", "முதலீட்டாளர்கள்", "சந்தை மூலதனம்",
-      "fii", "dii", "rbi", "fed", "inflation", "gdp", "rupee", "gold", "silver", "crude", "dow jones", "nasdaq", "nikkei", "sgx"
-    ]
+    "Nifty/Sensex": ["பங்குச்சந்தை","நிஃப்டி","சென்செக்ஸ்","பங்குகள்","வர்த்தகம்","ஏற்றம்","இறக்கம்","உயர்வு","சரிவு","புள்ளிகள்","குறியீடு","nifty","sensex","bse","nse","banknifty","stock market","rally","crash"],
+    "Earnings": ["காலாண்டு முடிவு","லாபம்","நட்டம்","நிகர லாபம்","வருவாய்","டிவிடெண்ட்","போனஸ்","ஒப்பந்தம்","earnings","profit","loss","revenue","dividend","bonus","results"],
+    "IPO": ["ஐபிஓ","புதிய பங்கு வெளியீடு","பட்டியலிடல்","சந்தா","ipo","listing","subscription","buyback","fpo"],
+    "Global/Macro": ["அந்நிய முதலீடு","உள்நாட்டு முதலீடு","ரிசர்வ் வங்கி","வட்டி விகிதம்","பணவீக்கம்","ஜிடிபி","ரூபாய்","தங்கம்","வெள்ளி","கச்சா எண்ணெய்","fii","dii","rbi","fed","inflation","gdp","rupee","gold","crude"]
   };
+  const BULLISH_WORDS = ["உயர்வு","ஏற்றம்","லாபம்","சாதனை","புதிய உச்சம்","வலிமை","ஒப்புதல்","bullish","rally","surge","jump","profit","buy","upgrade","gain"];
+  const BEARISH_WORDS = ["சரிவு","இறக்கம்","நட்டம்","குறைவு","வீழ்ச்சி","அபராதம்","தடை","bearish","fall","drop","plunge","loss","crash","downgrade","weak"];
 
-  const BULLISH_WORDS = [
-    "உயர்வு", "ஏற்றம்", "லாபம்", "சாதனை", "புதிய உச்சம்", "வலிமை", "வாங்குதல்", "அதிக லாபம்",
-    "ஒப்புதல்", "ஒப்பந்தம்", "பங்கு உயர்வு", "வளர்ச்சி", "மகிழ்ச்சி",
-    "bullish", "rally", "surge", "jump", "profit", "record high", "buy", "upgrade", "gain", "outperform", "strong"
-  ];
-
-  const BEARISH_WORDS = [
-    "சரிவு", "இறக்கம்", "நட்டம்", "குறைவு", "அச்சம்", "விற்பனை அழுத்தம்", "வீழ்ச்சி",
-    "அபராதம்", "தடை", "பின்னடைவு", "கடும் சரிவு",
-    "bearish", "fall", "drop", "plunge", "loss", "selloff", "crash", "downgrade", "penalty", "weak", "slump"
-  ];
-
-  // ====== இயல்புநிலை தமிழ் & ஆங்கில RSS இணைப்புகள் ======
   const DEFAULT_RSS_FEEDS = [
-    {
-      name: "Google News தமிழ் (பங்குச்சந்தை)",
-      url: "https://news.google.com/rss/search?q=" + encodeURIComponent("பங்குச்சந்தை OR நிஃப்டி OR சென்செக்ஸ் OR பங்குகள்") + "&hl=ta&gl=IN&ceid=IN:ta"
-    },
-    {
-      name: "Google News தமிழ் (IPO & ரிசர்வ் வங்கி & தங்கம்)",
-      url: "https://news.google.com/rss/search?q=" + encodeURIComponent("ஐபிஓ OR காலாண்டு முடிவு OR ரிசர்வ் வங்கி OR தங்கம் விலை") + "&hl=ta&gl=IN&ceid=IN:ta"
-    },
-    {
-      name: "Economic Times Markets (English)",
-      url: "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms"
-    }
+    { name: "Google News தமிழ் (பங்குச்சந்தை)", url: "https://news.google.com/rss/search?q=" + encodeURIComponent("பங்குச்சந்தை OR நிஃப்டி OR சென்செக்ஸ் OR பங்குகள்") + "&hl=ta&gl=IN&ceid=IN:ta" },
+    { name: "Google News தமிழ் (IPO & ரிசர்வ் வங்கி & தங்கம்)", url: "https://news.google.com/rss/search?q=" + encodeURIComponent("ஐபிஓ OR காலாண்டு முடிவு OR ரிசர்வ் வங்கி OR தங்கம் விலை") + "&hl=ta&gl=IN&ceid=IN:ta" },
+    { name: "Economic Times Markets", url: "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms" }
   ];
 
-  // ====== LocalStorage தரவு ======
-  let newsItems = JSON.parse(localStorage.getItem("dhass_stock_news") || "[]");
-  let bookmarks = JSON.parse(localStorage.getItem("dhass_stock_bookmarks") || "[]");
-  let watchlist = JSON.parse(localStorage.getItem("dhass_stock_watchlist") || '["RELIANCE","TCS","TATA","HDFC","INFY","SBI","டாடா","ரிலையன்ஸ்"]');
-  let rssFeeds = JSON.parse(localStorage.getItem("dhass_stock_rss") || JSON.stringify(DEFAULT_RSS_FEEDS));
+  function safeLoad(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; }
+    catch { return fallback; }
+  }
+
+  let newsItems = safeLoad("dhass_stock_news", []);
+  let bookmarks = safeLoad("dhass_stock_bookmarks", []);
+  let watchlist = safeLoad("dhass_stock_watchlist", ["RELIANCE","TCS","TATA","HDFC","INFY","SBI","டாடா","ரிலையன்ஸ்"]);
+  let rssFeeds = safeLoad("dhass_stock_rss", DEFAULT_RSS_FEEDS);
 
   function saveState() {
-    localStorage.setItem("dhass_stock_news", JSON.stringify(newsItems));
-    localStorage.setItem("dhass_stock_bookmarks", JSON.stringify(bookmarks));
-    localStorage.setItem("dhass_stock_watchlist", JSON.stringify(watchlist));
-    localStorage.setItem("dhass_stock_rss", JSON.stringify(rssFeeds));
+    try {
+      localStorage.setItem("dhass_stock_news", JSON.stringify(newsItems));
+      localStorage.setItem("dhass_stock_bookmarks", JSON.stringify(bookmarks));
+      localStorage.setItem("dhass_stock_watchlist", JSON.stringify(watchlist));
+      localStorage.setItem("dhass_stock_rss", JSON.stringify(rssFeeds));
+    } catch {}
   }
 
   function showToast(msg) {
     const t = document.getElementById("toast");
     t.textContent = msg;
     t.style.display = "block";
-    setTimeout(() => t.style.display = "none", 3000);
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 3000);
   }
-
-  function toggleTheme() { document.body.classList.toggle("dark"); }
 
   function switchTab(tab) {
     ["feed", "paste", "rss", "watchlist"].forEach(id => {
       document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
     });
-    document.querySelectorAll(".tab-btn").forEach((btn, idx) => {
-      const names = ["feed", "paste", "rss", "watchlist"];
-      btn.classList.toggle("active", names[idx] === tab);
+    document.querySelectorAll("#tabBar .tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tab);
     });
     if (tab === "rss") renderRSSList();
     if (tab === "watchlist") { renderWatchlist(); renderBookmarks(); }
   }
 
-  // ====== வகை & சென்டிமென்ட் கணிப்பு ======
   function classifyNews(text) {
     const lower = text.toLowerCase();
     let matchedCat = null;
     for (const [cat, words] of Object.entries(MARKET_KEYWORDS)) {
-      if (words.some(w => lower.includes(w.toLowerCase()))) {
-        matchedCat = cat;
-        break;
-      }
+      if (words.some(w => lower.includes(w.toLowerCase()))) { matchedCat = cat; break; }
     }
     if (!matchedCat) return null;
-
-    let bullScore = BULLISH_WORDS.filter(w => lower.includes(w.toLowerCase())).length;
-    let bearScore = BEARISH_WORDS.filter(w => lower.includes(w.toLowerCase())).length;
-    let sentiment = "Neutral";
-    if (bullScore > bearScore) sentiment = "Bullish";
-    else if (bearScore > bullScore) sentiment = "Bearish";
-
-    return { category: matchedCat, sentiment };
+    const bull = BULLISH_WORDS.filter(w => lower.includes(w.toLowerCase())).length;
+    const bear = BEARISH_WORDS.filter(w => lower.includes(w.toLowerCase())).length;
+    return { category: matchedCat, sentiment: bull > bear ? "Bullish" : bear > bull ? "Bearish" : "Neutral" };
   }
 
   function checkWatchMatch(text) {
@@ -341,8 +289,212 @@
     return watchlist.filter(w => w && lower.includes(w.toLowerCase()));
   }
 
-  // ====== Raw News Paste செயலாக்கம் ======
   function loadMixedSample() {
     document.getElementById("rawPasteInput").value = [
-      "இன்று சென்னையில் புதிய மெட்ரோ ரயில் சோதனை ஓட்டம் வெற்றிகரமாக நடைபெற்றது.",
-      "இன்றைய வர்த்தகத்தில் சென்செக்ஸ் 4
+      "இன்று சென்னையில் புதிய மெட்ரோ ரயில் சோதனை ஓட்டம் நடைபெற்றது.",
+      "இன்றைய வர்த்தகத்தில் சென்செக்ஸ் 450 புள்ளிகள் உயர்வு, நிஃப்டி 24,500-ஐ கடந்தது.",
+      "TCS நிறுவனத்தின் காலாண்டு நிகர லாபம் 12% அதிகரிப்பு; டிவிடெண்ட் அறிவிப்பு.",
+      "இந்தியா - ஆஸ்திரேலியா கிரிக்கெட் போட்டியில் சதம்.",
+      "புதிய ஐபிஓ வெளியீடு: முதலீட்டாளர்கள் மத்தியில் 5 மடங்கு சந்தா.",
+      "ரிசர்வ் வங்கி வட்டி விகிதத்தை மாற்றாமல் வைத்ததால் வங்கிப் பங்குகள் சரிவு.",
+      "RELIANCE மற்றும் டாடா பங்குகளில் அந்நிய முதலீடு (FII) அதிகம்."
+    ].join("\n");
+    showToast("மாதிரி செய்திகள் நிரப்பப்பட்டன!");
+  }
+
+  function processPastedNews() {
+    const raw = document.getElementById("rawPasteInput").value.trim();
+    if (!raw) return showToast("முதலில் செய்திகளை ஒட்டவும்!");
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 8);
+    let added = 0;
+    lines.forEach(line => {
+      const cls = classifyNews(line);
+      if (cls && !newsItems.some(n => n.title === line)) {
+        newsItems.unshift({
+          id: "paste_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          title: line, desc: "", source: "Paste", link: "",
+          date: new Date().toLocaleString("ta-IN"),
+          category: cls.category, sentiment: cls.sentiment
+        });
+        added++;
+      }
+    });
+    saveState();
+    renderNews();
+    switchTab("feed");
+    showToast(`${added} பங்குச்சந்தை செய்திகள் பிரிக்கப்பட்டன!`);
+  }
+
+  function renderRSSList() {
+    document.getElementById("rssList").innerHTML = rssFeeds.map((f, i) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <div style="font-size:0.88rem;"><strong>${f.name}</strong><br/><span style="color:var(--muted); font-size:0.78rem; word-break:break-all;">${f.url}</span></div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" data-rss-fetch="${i}">📥 பெறுக</button>
+          <button type="button" class="btn btn-outline btn-sm" data-rss-del="${i}">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function fetchSingleRSS(i) {
+    const feed = rssFeeds[i];
+    if (!feed) return;
+    showToast(`${feed.name} பெறப்படுகிறது...`);
+    try {
+      const res = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed.url));
+      const data = await res.json();
+      if (data.status !== "ok" || !Array.isArray(data.items)) throw new Error("Feed error");
+      let added = 0;
+      data.items.forEach(item => {
+        const desc = (item.description || "").replace(/<[^>]+>/g, " ").trim().slice(0, 220);
+        const cls = classifyNews(item.title + " " + desc);
+        if (cls && !newsItems.some(n => n.title === item.title)) {
+          newsItems.unshift({
+            id: "rss_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            title: item.title, desc, source: feed.name, link: item.link || "",
+            date: item.pubDate ? new Date(item.pubDate).toLocaleString("ta-IN") : new Date().toLocaleString("ta-IN"),
+            category: cls.category, sentiment: cls.sentiment
+          });
+          added++;
+        }
+      });
+      saveState();
+      renderNews();
+      showToast(`${feed.name}: ${added} செய்திகள் சேர்க்கப்பட்டன!`);
+    } catch {
+      showToast(`${feed.name} பெற முடியவில்லை (Paste தாவலைப் பயன்படுத்தவும்).`);
+    }
+  }
+
+  function renderNews() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const cat = document.getElementById("categoryFilter").value;
+    const sent = document.getElementById("sentimentFilter").value;
+
+    document.getElementById("statTotal").textContent = newsItems.length;
+    document.getElementById("statBull").textContent = newsItems.filter(n => n.sentiment === "Bullish").length;
+    document.getElementById("statBear").textContent = newsItems.filter(n => n.sentiment === "Bearish").length;
+    document.getElementById("statSaved").textContent = bookmarks.length;
+
+    const filtered = newsItems.filter(n =>
+      (cat === "ALL" || n.category === cat) &&
+      (sent === "ALL" || n.sentiment === sent) &&
+      (!q || (n.title + " " + n.desc + " " + n.source).toLowerCase().includes(q))
+    );
+
+    const list = document.getElementById("newsList");
+    if (!filtered.length) {
+      list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">செய்திகள் இல்லை. <strong>Paste</strong> அல்லது <strong>RSS</strong> தாவலைப் பயன்படுத்தவும்.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(n => {
+      const watchHits = checkWatchMatch(n.title + " " + n.desc);
+      const isSaved = bookmarks.some(b => b.id === n.id);
+      const sentClass = n.sentiment === "Bullish" ? "badge-bull" : n.sentiment === "Bearish" ? "badge-bear" : "badge-neutral";
+      const sentLabel = n.sentiment === "Bullish" ? "நேர்மறை" : n.sentiment === "Bearish" ? "எதிர்மறை" : "நடுநிலை";
+      return `
+        <div class="news-item ${watchHits.length ? "watch-match" : ""}">
+          <div class="news-header">
+            ${n.link ? `<a class="news-title" href="${n.link}" target="_blank" rel="noopener">${n.title}</a>` : `<div class="news-title">${n.title}</div>`}
+            <button type="button" class="btn btn-outline btn-sm" data-bookmark="${n.id}">${isSaved ? "🔖 சேமிக்கப்பட்டது" : "☆ சேமி"}</button>
+          </div>
+          <div class="news-meta">${n.source} • ${n.date}</div>
+          ${n.desc ? `<div class="news-desc">${n.desc}</div>` : ""}
+          <div class="badges">
+            <span class="badge badge-cat">${n.category}</span>
+            <span class="badge ${sentClass}">${sentLabel}</span>
+            ${watchHits.map(w => `<span class="badge badge-watch">⭐ ${w}</span>`).join("")}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderBookmarks() {
+    const box = document.getElementById("bookmarkList");
+    box.innerHTML = bookmarks.length ? bookmarks.map(b => `
+      <div class="news-item">
+        <div class="news-header">
+          <div class="news-title">${b.title}</div>
+          <button type="button" class="btn btn-outline btn-sm" data-bookmark="${b.id}">நீக்கு</button>
+        </div>
+        <div class="news-meta">${b.source} • ${b.date}</div>
+      </div>
+    `).join("") : `<div style="color:var(--muted);">சேமிக்கப்பட்ட செய்திகள் இல்லை.</div>`;
+  }
+
+  function renderWatchlist() {
+    document.getElementById("watchChips").innerHTML = watchlist.map((w, i) => `
+      <span class="chip">${w} <button type="button" data-watch-del="${i}">×</button></span>
+    `).join("");
+  }
+
+  // Event Listeners
+  document.getElementById("tabBar").addEventListener("click", e => {
+    const btn = e.target.closest(".tab-btn");
+    if (btn) switchTab(btn.dataset.tab);
+  });
+  document.getElementById("btnTheme").addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    showToast("தீம் மாற்றப்பட்டது!");
+  });
+  document.getElementById("btnWhatsApp").addEventListener("click", () => {
+    if (!newsItems.length) return showToast("காப்பி செய்ய செய்திகள் இல்லை!");
+    const text = `📈 *பங்குச்சந்தை செய்திகள்*\n\n` + newsItems.slice(0, 10).map((n, i) => `${i + 1}. ${n.title}`).join("\n");
+    navigator.clipboard?.writeText(text).then(() => showToast("வாட்ஸ்அப் சுருக்கம் காப்பி செய்யப்பட்டது!"));
+  });
+  document.getElementById("btnExport").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ newsItems, bookmarks, watchlist }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "stock_news.json";
+    a.click();
+    showToast("JSON பதிவிறக்கம் செய்யப்பட்டது!");
+  });
+  document.getElementById("btnClearNews").addEventListener("click", () => {
+    newsItems = []; saveState(); renderNews(); showToast("பட்டியல் அழிக்கப்பட்டது!");
+  });
+  document.getElementById("searchInput").addEventListener("input", renderNews);
+  document.getElementById("categoryFilter").addEventListener("change", renderNews);
+  document.getElementById("sentimentFilter").addEventListener("change", renderNews);
+  document.getElementById("btnLoadSample").addEventListener("click", loadMixedSample);
+  document.getElementById("btnProcessPaste").addEventListener("click", processPastedNews);
+  document.getElementById("btnAddRss").addEventListener("click", () => {
+    const name = document.getElementById("newRssName").value.trim();
+    const url = document.getElementById("newRssUrl").value.trim();
+    if (!name || !url) return showToast("பெயர் மற்றும் URL நிரப்பவும்!");
+    rssFeeds.push({ name, url }); saveState(); renderRSSList(); showToast("RSS சேர்க்கப்பட்டது!");
+  });
+  document.getElementById("btnFetchAllRss").addEventListener("click", async () => {
+    for (let i = 0; i < rssFeeds.length; i++) await fetchSingleRSS(i);
+    switchTab("feed");
+  });
+  document.getElementById("btnAddWatch").addEventListener("click", () => {
+    const v = document.getElementById("watchInput").value.trim();
+    if (v && !watchlist.includes(v)) { watchlist.push(v); saveState(); renderWatchlist(); renderNews(); }
+    document.getElementById("watchInput").value = "";
+  });
+  document.addEventListener("click", e => {
+    const bm = e.target.closest("[data-bookmark]");
+    if (bm) {
+      const id = bm.dataset.bookmark;
+      const idx = bookmarks.findIndex(b => b.id === id);
+      if (idx > -1) bookmarks.splice(idx, 1);
+      else { const item = newsItems.find(n => n.id === id); if (item) bookmarks.unshift(item); }
+      saveState(); renderNews(); renderBookmarks();
+    }
+    const wd = e.target.closest("[data-watch-del]");
+    if (wd) { watchlist.splice(Number(wd.dataset.watchDel), 1); saveState(); renderWatchlist(); renderNews(); }
+    const rf = e.target.closest("[data-rss-fetch]");
+    if (rf) fetchSingleRSS(Number(rf.dataset.rssFetch));
+    const rd = e.target.closest("[data-rss-del]");
+    if (rd) { rssFeeds.splice(Number(rd.dataset.rssDel), 1); saveState(); renderRSSList(); }
+  });
+
+  renderNews();
+})();
+</script>
+</body>
+</html>
